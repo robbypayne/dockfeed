@@ -66,13 +66,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 20px;
-      min-height: 68px;
+      min-height: 76px;
     }
 
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
       text-decoration: none;
     }
 
@@ -80,15 +79,8 @@
       text-decoration: none;
     }
 
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      display: block;
-      flex-shrink: 0;
-    }
-
     .brand-wordmark {
-      height: 26px;
+      height: 38px;
       width: auto;
       display: block;
     }
@@ -197,13 +189,18 @@
       gap: 18px;
       flex-wrap: wrap;
     }
+
+    @media (max-width: 720px) {
+      .brand-wordmark {
+        height: 32px;
+      }
+    }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="index.html" aria-label="DockFeed Home">
-        <img class="brand-icon" src="assets/dockfeed-icon.svg" alt="" width="34" height="34" />
         <img class="brand-wordmark" src="assets/dockfeed-wordmark.png" alt="DockFeed" />
       </a>
       <a class="back-link" href="index.html">← Back to DockFeed</a>
