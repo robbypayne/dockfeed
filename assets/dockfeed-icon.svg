@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <g id="DockFeed-Icon">
+    <!-- Squircle Base -->
+    <rect id="Squircle-BG" x="16" y="16" width="480" height="480" rx="112" fill="#1D74E9"/>
+    <!-- Browser Window Frame -->
+    <rect id="Browser-Frame" x="96" y="96" width="320" height="320" rx="34" fill="#FFFFFF"/>
+    <!-- Window Top Bar Controls -->
+    <circle id="Dot-1" cx="134" cy="122" r="9" fill="#1D74E9"/>
+    <circle id="Dot-2" cx="162" cy="122" r="9" fill="#1D74E9"/>
+    <circle id="Dot-3" cx="190" cy="122" r="9" fill="#1D74E9"/>
+    <!-- Left Content Pane -->
+    <path id="Main-Viewport" d="M108 148H266C260 156 258 166 258 178V224C232 230 214 252 214 278C214 304 232 326 258 332V382C258 392 260 398 265 404H130C117.85 404 108 394.15 108 382V148Z" fill="#76ACF0"/>
+    <!-- Right Docked Side Panel -->
+    <path id="Docked-SidePanel" d="M294 148H382C394.15 148 404 157.85 404 170V382C404 394.15 394.15 404 382 404H294C281.85 404 272 394.15 272 382V322C294 318 310 300 310 278C310 256 294 238 272 234V170C272 157.85 281.85 148 294 148Z" fill="#1D74E9"/>
+    <!-- Center Dock Handle Circle -->
+    <circle id="Dock-Handle-Ring" cx="268" cy="278" r="36" fill="#1D74E9"/>
+    <circle id="Dock-Handle-Dot" cx="268" cy="278" r="16" fill="#FFFFFF"/>
+    <!-- RSS Waves inside Side Panel (Squared Caps) -->
+    <g id="Icon-RSS-Waves" fill="#FFFFFF">
+      <path d="M292 232A38 38 0 0 1 330 270H314A22 22 0 0 0 292 248V232Z"/>
+      <path d="M292 202A68 68 0 0 1 360 270H344A52 52 0 0 0 292 218V202Z"/>
+      <path d="M292 172A98 98 0 0 1 390 270H374A82 82 0 0 0 292 188V172Z"/>
+    </g>
+    <!-- Headline Bars inside Side Panel -->
+    <g id="Icon-Headline-Bars" fill="#FFFFFF">
+      <rect x="312" y="302" width="76" height="10" rx="2"/>
+      <rect x="292" y="324" width="96" height="10" rx="2"/>
+      <rect x="292" y="346" width="96" height="10" rx="2"/>
+      <rect x="292" y="368" width="64" height="10" rx="2"/>
+    </g>
+  </g>
+</svg>

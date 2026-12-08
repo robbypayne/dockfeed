@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DockFeed — A fast, zero-algorithm news reader in your Chrome Side Panel</title>
+  <meta name="description" content="Follow your favorite websites via RSS and Atom right beside any tab in Chrome's Side Panel. No ads, no tracking, no accounts, no bloat." />
+  <meta property="og:title" content="DockFeed — No-Fuss Chrome News Reader" />
+  <meta property="og:description" content="A fast, zero-algorithm RSS &amp; Atom news reader docked right in your Chrome Side Panel." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/dockfeed-icon-512.png" />
+  <link rel="icon" type="image/svg+xml" href="assets/dockfeed-icon.svg" />
+  <link rel="apple-touch-icon" href="assets/dockfeed-icon-128.png" />
+  <style>
+    :root {
+      --blue: #1D74E9;
+      --blue-hover: #1557B0;
+      --blue-light: #76ACF0;
+      --blue-soft: #EEF5FF;
+      --ink: #1F2A3C;
+      --ink-muted: #526075;
+      --bg: #FFFFFF;
+      --surface: #F7F9FC;
+      --border: #E4EAF2;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--blue-hover);
+      text-decoration: underline;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    .site-header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 68px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      height: 26px;
+      width: auto;
+      display: block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover {
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 64px;
+      text-align: center;
+      background: linear-gradient(180deg, #F7FAFF 0%, #FFFFFF 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4.4vw, 3rem);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      max-width: 740px;
+      margin: 0 auto 18px;
+      color: var(--ink);
+    }
+
+    .hero-sub {
+      font-size: clamp(1.05rem, 2vw, 1.2rem);
+      color: var(--ink-muted);
+      max-width: 620px;
+      margin: 0 auto 32px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 22px;
+      border-radius: 10px;
+      font-size: 0.975rem;
+      font-weight: 600;
+      line-height: 1.2;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #FFFFFF;
+      border: 1px solid var(--blue);
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-hover);
+      border-color: var(--blue-hover);
+      color: #FFFFFF;
+      text-decoration: none;
+    }
+
+    .btn-coming-soon {
+      cursor: default;
+    }
+
+    .btn-coming-soon:hover {
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--blue-light);
+      background: var(--blue-soft);
+      color: var(--blue-hover);
+      text-decoration: none;
+    }
+
+    /* Sections */
+    .section {
+      padding: 64px 0;
+    }
+
+    .section + .section {
+      border-top: 1px solid var(--border);
+    }
+
+    .section-head {
+      margin-bottom: 32px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.5rem, 3vw, 1.95rem);
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .section-head p {
+      color: var(--ink-muted);
+      max-width: 620px;
+    }
+
+    /* Features Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    .card p {
+      color: var(--ink-muted);
+      font-size: 0.96rem;
+    }
+
+    /* Pricing Grid */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .plan-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .plan-card.featured {
+      background: var(--blue-soft);
+      border-color: var(--blue-light);
+    }
+
+    .plan-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .plan-card.featured .plan-header {
+      border-bottom-color: rgba(29, 116, 233, 0.22);
+    }
+
+    .plan-header h3 {
+      font-size: 1.2rem;
+    }
+
+    .plan-price {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--blue);
+      white-space: nowrap;
+    }
+
+    .plan-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      color: var(--ink);
+      font-size: 0.96rem;
+    }
+
+    .plan-list li {
+      position: relative;
+      padding-left: 22px;
+    }
+
+    .plan-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    /* Privacy & Support */
+    .callout-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+
+    .callout-card p + p {
+      margin-top: 14px;
+    }
+
+    .limited-use {
+      padding: 14px 16px;
+      background: var(--bg);
+      border-left: 3px solid var(--blue);
+      border-radius: 6px;
+      color: var(--ink-muted);
+      font-size: 0.94rem;
+    }
+
+    .callout-link {
+      display: inline-block;
+      margin-top: 18px;
+      font-weight: 600;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 36px;
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 720px) {
+      .features-grid,
+      .pricing-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header-inner {
+        padding: 12px 0;
+      }
+
+      .hero {
+        padding: 52px 0 48px;
+      }
+
+      .section {
+        padding: 48px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="DockFeed Home">
+        <img class="brand-icon" src="assets/dockfeed-icon.svg" alt="" width="34" height="34" />
+        <img class="brand-wordmark" src="assets/dockfeed-wordmark.png" alt="DockFeed" />
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#support">Support</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <span class="eyebrow">Chrome Side Panel Extension</span>
+        <h1>A fast, zero-algorithm news reader in your Chrome Side Panel.</h1>
+        <p class="hero-sub">
+          Follow your favorite websites via RSS and Atom right beside any tab. No ads, no tracking, no accounts, no bloat.
+        </p>
+        <div class="hero-actions">
+          <!-- Replace this span/button with an <a> link to your Chrome Web Store listing once published -->
+          <span class="btn btn-primary btn-coming-soon" aria-disabled="true">Chrome Web Store — Coming Soon</span>
+          <a class="btn btn-secondary" href="privacy.html">Privacy Policy</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Built for calm, distraction-free reading</h2>
+          <p>Everything you need to keep up with the sites you care about, docked neatly beside your active browser tab.</p>
+        </div>
+        <div class="features-grid">
+          <article class="card">
+            <h3>Docked in Chrome's Side Panel</h3>
+            <p>Keep your headlines open right alongside any webpage and open articles in new tabs without losing your place.</p>
+          </article>
+          <article class="card">
+            <h3>Auto-Detect Any Site's Feed</h3>
+            <p>Paste any website URL and DockFeed automatically finds its RSS or Atom feed—or get started in one click with built-in Starter Packs.</p>
+          </article>
+          <article class="card">
+            <h3>Zero Algorithms, Zero Tracking</h3>
+            <p>Pure chronological headlines fetched directly by your browser. No accounts, no analytics, and no middleman servers.</p>
+          </article>
+          <article class="card">
+            <h3>Clean, Lightweight Reading</h3>
+            <p>Filter by source, track unread articles, and toggle between Light and Dark mode in a single click.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Simple, honest pricing</h2>
+          <p>Start free with your core sites or unlock lifetime Pro with a single one-time payment.</p>
+        </div>
+        <div class="pricing-grid">
+          <div class="plan-card">
+            <div class="plan-header">
+              <h3>Free</h3>
+              <span class="plan-price">$0</span>
+            </div>
+            <ul class="plan-list">
+              <li>Up to 3 news sources</li>
+              <li>Automatic RSS &amp; Atom feed discovery</li>
+              <li>One-click Starter Packs</li>
+              <li>Chrome Side Panel reader</li>
+              <li>Light &amp; Dark themes</li>
+            </ul>
+          </div>
+          <div class="plan-card featured">
+            <div class="plan-header">
+              <h3>DockFeed Pro</h3>
+              <span class="plan-price">$9.99 one-time</span>
+            </div>
+            <ul class="plan-list">
+              <li>Unlimited news sources</li>
+              <li>Toolbar unread count badge</li>
+              <li>One-click OPML import &amp; export</li>
+              <li>Lifetime access with zero subscriptions</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Privacy by design</h2>
+        </div>
+        <div class="callout-card">
+          <p>
+            DockFeed stores your feeds and reading state locally in Chrome, does not run analytics or ads, and never sells your data.
+          </p>
+          <p class="limited-use">
+            DockFeed's use and transfer of information received from Google APIs and Chrome extension permissions adheres to the
+            <a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use" target="_blank" rel="noopener noreferrer">Chrome Web Store User Data Policy</a>,
+            including the Limited Use requirements.
+          </p>
+          <a class="callout-link" href="privacy.html">Read the full Privacy Policy →</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="support" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Support &amp; feedback</h2>
+        </div>
+        <div class="callout-card">
+          <p>
+            Have a question, found a bug, or want to suggest a feature or starter feed? Reach out anytime at
+            <a href="mailto:dockfeedapp@gmail.com">dockfeedapp@gmail.com</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 DockFeed</span>
+      <div class="footer-links">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="mailto:dockfeedapp@gmail.com">Support</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
